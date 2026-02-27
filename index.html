@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Order Suit Simulator - オーダースーツAIシミュレーター</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-navy: #1a2332;
+            --secondary-navy: #2c3e50;
+            --gold: #d4af37;
+            --light-gold: #f4e4b7;
+            --white: #ffffff;
+            --light-gray: #f8f9fa;
+            --medium-gray: #6c757d;
+            --border-gray: #dee2e6;
+            --success: #28a745;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background: linear-gradient(135deg, var(--primary-navy) 0%, var(--secondary-navy) 100%);
+            color: var(--primary-navy);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header */
+        header {
+            background: var(--white);
+            padding: 20px 0;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+            font-size: 2.5rem;
+            color: var(--gold);
+        }
+        
+        .logo-text h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-navy);
+            margin: 0;
+        }
+        
+        .logo-text p {
+            font-size: 0.85rem;
+            color: var(--medium-gray);
+            margin-top: 2px;
+        }
+        
+        /* Step Progress */
+        .step-progress {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 30px;
+        }
+        
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+        }
+        
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--border-gray);
+            z-index: 0;
+        }
+        
+        .progress-line {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            height: 3px;
+            background: var(--gold);
+            z-index: 1;
+            transition: width 0.5s ease;
+        }
+        
+        .step {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            flex: 1;
+        }
+        
+        .step-circle {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--white);
+            border: 3px solid var(--border-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .step.active .step-circle {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: var(--white);
+            transform: scale(1.1);
+        }
+        
+        .step.completed .step-circle {
+            background: var(--primary-navy);
+            border-color: var(--primary-navy);
+            color: var(--white);
+        }
+        
+        .step-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--medium-gray);
+        }
+        
+        .step.active .step-label {
+            color: var(--gold);
+            font-weight: 600;
+        }
+        
+        /* Main Content */
+        .main-content {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: var(--shadow-lg);
+            min-height: 500px;
+        }
+        
+        .step-content {
+            display: none;
+        }
+        
+        .step-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--primary-navy);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .section-title i {
+            color: var(--gold);
+        }
+        
+        .section-description {
+            color: var(--medium-gray);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        /* AI Assistant */
+        .ai-assistant {
+            background: linear-gradient(135deg, var(--light-gold) 0%, #fff9e6 100%);
+            border-left: 4px solid var(--gold);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+        }
+        
+        .ai-assistant-icon {
+            font-size: 2rem;
+            color: var(--gold);
+            flex-shrink: 0;
+        }
+        
+        .ai-assistant-content h3 {
+            font-size: 1.1rem;
+            color: var(--primary-navy);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .ai-assistant-content p {
+            color: var(--primary-navy);
+            line-height: 1.6;
+            margin: 0;
+        }
+        
+        /* Form Styles */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--primary-navy);
+        }
+        
+        .form-group label .required {
+            color: #dc3545;
+            margin-left: 4px;
+        }
+        
+        .form-group input[type="text"],
+        .form-group input[type="number"],
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border-gray);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+        }
+        
+        /* Photo Upload */
+        .photo-upload-area {
+            border: 3px dashed var(--border-gray);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: var(--light-gray);
+        }
+        
+        .photo-upload-area:hover {
+            border-color: var(--gold);
+            background: var(--light-gold);
+        }
+        
+        .photo-upload-area i {
+            font-size: 3rem;
+            color: var(--gold);
+            margin-bottom: 15px;
+        }
+        
+        .photo-upload-area h4 {
+            color: var(--primary-navy);
+            margin-bottom: 8px;
+        }
+        
+        .photo-upload-area p {
+            color: var(--medium-gray);
+            font-size: 0.9rem;
+        }
+        
+        #photoInput {
+            display: none;
+        }
+        
+        .photo-preview-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .photo-preview {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        
+        .photo-preview img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+        
+        .photo-preview .remove-photo {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .photo-preview .remove-photo:hover {
+            background: #c82333;
+            transform: scale(1.1);
+        }
+        
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 40px;
+        }
+        
+        .btn {
+            padding: 14px 35px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+        
+        .btn-primary {
+            background: var(--gold);
+            color: var(--primary-navy);
+        }
+        
+        .btn-primary:hover {
+            background: #c29d2e;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .btn-secondary {
+            background: var(--light-gray);
+            color: var(--primary-navy);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--border-gray);
+        }
+        
+        /* Fabric Upload */
+        .fabric-upload-area {
+            border: 3px dashed var(--border-gray);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--light-gray);
+            margin-bottom: 25px;
+        }
+        
+        .fabric-upload-area:hover {
+            border-color: var(--gold);
+            background: var(--light-gold);
+        }
+        
+        .fabric-preview {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .fabric-preview img {
+            max-width: 300px;
+            max-height: 300px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+        
+        /* Style Options */
+        .style-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .style-option {
+            border: 2px solid var(--border-gray);
+            border-radius: 8px;
+            padding: 20px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--white);
+        }
+        
+        .style-option:hover {
+            border-color: var(--gold);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        
+        .style-option.selected {
+            border-color: var(--gold);
+            background: var(--light-gold);
+        }
+        
+        .style-option i {
+            font-size: 2rem;
+            color: var(--gold);
+            margin-bottom: 10px;
+        }
+        
+        .style-option-label {
+            font-weight: 500;
+            color: var(--primary-navy);
+        }
+        
+        /* Simulation Progress */
+        .simulation-progress {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .simulation-progress h3 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--primary-navy);
+        }
+        
+        .progress-bar-container {
+            width: 100%;
+            max-width: 600px;
+            height: 30px;
+            background: var(--light-gray);
+            border-radius: 15px;
+            margin: 30px auto;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold) 0%, var(--primary-navy) 100%);
+            width: 0%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 15px;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .progress-message {
+            margin-top: 20px;
+            font-size: 1.1rem;
+            color: var(--medium-gray);
+        }
+        
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 5px solid var(--light-gray);
+            border-top: 5px solid var(--gold);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 30px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Simulation Results */
+        .simulation-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .simulation-card {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.3s ease;
+        }
+        
+        .simulation-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        
+        .simulation-card img {
+            width: 100%;
+            height: 350px;
+            object-fit: cover;
+        }
+        
+        .simulation-card-label {
+            background: var(--primary-navy);
+            color: var(--white);
+            padding: 15px;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        /* Reports */
+        .report-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--border-gray);
+        }
+        
+        .report-tab {
+            padding: 12px 25px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--medium-gray);
+            transition: all 0.3s ease;
+        }
+        
+        .report-tab.active {
+            color: var(--gold);
+            border-bottom-color: var(--gold);
+        }
+        
+        .report-content {
+            display: none;
+        }
+        
+        .report-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .report-section {
+            background: var(--light-gray);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 25px;
+        }
+        
+        .report-section h3 {
+            color: var(--primary-navy);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .report-section h3 i {
+            color: var(--gold);
+        }
+        
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .report-item {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+        
+        .report-item i {
+            color: var(--gold);
+            margin-top: 3px;
+        }
+        
+        .report-item-content {
+            flex: 1;
+        }
+        
+        .report-item strong {
+            display: block;
+            color: var(--primary-navy);
+            margin-bottom: 5px;
+        }
+        
+        .report-item p {
+            color: var(--medium-gray);
+            margin: 0;
+            line-height: 1.5;
+        }
+        
+        /* Presentation Slides */
+        .slides-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .slide {
+            background: var(--white);
+            border: 2px solid var(--border-gray);
+            border-radius: 12px;
+            padding: 50px;
+            margin-bottom: 30px;
+            min-height: 500px;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+        }
+        
+        .slide-number {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--gold);
+            color: var(--primary-navy);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+        
+        .slide-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: var(--primary-navy);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .slide-content {
+            text-align: center;
+        }
+        
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+            }
+            
+            header, .step-progress, .button-group, .report-tabs {
+                display: none;
+            }
+            
+            .main-content {
+                box-shadow: none;
+                padding: 20px;
+            }
+            
+            .slide {
+                page-break-after: always;
+            }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .progress-steps {
+                flex-wrap: wrap;
+            }
+            
+            .step {
+                margin-bottom: 15px;
+            }
+            
+            .main-content {
+                padding: 25px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .simulation-gallery {
+                grid-template-columns: 1fr;
+            }
+            
+            .report-tabs {
+                flex-wrap: wrap;
+            }
+            
+            .slide {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-user-tie"></i>
+                <div class="logo-text">
+                    <h1>AI Order Suit Simulator</h1>
+                    <p>オーダースーツAIシミュレーター</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Step Progress -->
+        <div class="step-progress">
+            <div class="progress-steps">
+                <div class="progress-line" id="progressLine"></div>
+                <div class="step active" data-step="1">
+                    <div class="step-circle">1</div>
+                    <div class="step-label">お客様情報</div>
+                </div>
+                <div class="step" data-step="2">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">スーツ設定</div>
+                </div>
+                <div class="step" data-step="3">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">シミュレーション</div>
+                </div>
+                <div class="step" data-step="4">
+                    <div class="step-circle">4</div>
+                    <div class="step-label">レポート</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- STEP 1: お客様情報入力 -->
+            <div class="step-content active" id="step1">
+                <h2 class="section-title">
+                    <i class="fas fa-user"></i>
+                    お客様情報入力
+                </h2>
+                <p class="section-description">お客様の基本情報と体型データを入力してください。最適なスーツスタイルを提案するために使用します。</p>
+                
+                <div class="ai-assistant">
+                    <i class="fas fa-robot ai-assistant-icon"></i>
+                    <div class="ai-assistant-content">
+                        <h3>AIアシスタント</h3>
+                        <p>まずはお客様の顔写真をアップロードしてください。正面と横顔の2枚以上を推奨します。次に身長・体重などの体型情報を入力していきましょう。</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>お客様の顔写真 <span class="required">*</span></label>
+                    <div class="photo-upload-area" onclick="document.getElementById('photoInput').click()">
+                        <i class="fas fa-camera"></i>
+                        <h4>写真をアップロード</h4>
+                        <p>正面・横顔など複数枚推奨（クリックまたはドラッグ＆ドロップ）</p>
+                    </div>
+                    <input type="file" id="photoInput" accept="image/*" multiple>
+                    <div class="photo-preview-container" id="photoPreviewContainer"></div>
+                    
+                    <!-- テスト用：ダミー写真追加ボタン -->
+                    <div style="margin-top: 15px; text-align: center;">
+                        <button type="button" class="btn btn-secondary" onclick="addDummyPhoto()" style="font-size: 0.9rem; padding: 10px 20px;">
+                            <i class="fas fa-user-circle"></i>
+                            テスト用ダミー写真を追加
+                        </button>
+                        <p style="font-size: 0.85rem; color: var(--medium-gray); margin-top: 8px;">
+                            ※ 写真がない場合はこちらをクリック
+                        </p>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>お客様名</label>
+                        <input type="text" id="customerName" placeholder="例：山田 太郎">
+                    </div>
+                    <div class="form-group">
+                        <label>身長（cm） <span class="required">*</span></label>
+                        <input type="number" id="height" placeholder="例：175" required>
+                    </div>
+                    <div class="form-group">
+                        <label>体重（kg） <span class="required">*</span></label>
+                        <input type="number" id="weight" placeholder="例：70" required>
+                    </div>
+                    <div class="form-group">
+                        <label>年齢</label>
+                        <input type="number" id="age" placeholder="例：35">
+                    </div>
+                    <div class="form-group">
+                        <label>体型タイプ <span class="required">*</span></label>
+                        <select id="bodyType" required>
+                            <option value="">選択してください</option>
+                            <option value="standard">標準</option>
+                            <option value="slim">細身</option>
+                            <option value="muscular">がっしり</option>
+                            <option value="heavy">ぽっちゃり</option>
+                            <option value="inverted">逆三角形</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>肩幅イメージ</label>
+                        <select id="shoulderWidth">
+                            <option value="narrow">狭め</option>
+                            <option value="normal" selected>普通</option>
+                            <option value="wide">広め</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>スキントーン</label>
+                        <select id="skinTone">
+                            <option value="light">明るい</option>
+                            <option value="normal" selected>普通</option>
+                            <option value="dark">濃いめ</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="goToStep(2)">
+                        次へ：スーツ設定
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 2: スーツデザイン設定 -->
+            <div class="step-content" id="step2">
+                <h2 class="section-title">
+                    <i class="fas fa-vest"></i>
+                    スーツデザイン設定
+                </h2>
+                <p class="section-description">スーツの生地とデザインを設定してください。詳細なカスタマイズが可能です。</p>
+                
+                <div class="ai-assistant">
+                    <i class="fas fa-robot ai-assistant-icon"></i>
+                    <div class="ai-assistant-content">
+                        <h3>AIアシスタント</h3>
+                        <p>生地の写真をアップロードしてください。アップロード後、「AI自動判定」ボタンで生地のカラーと柄を自動的に解析します。もちろん、手動で選択することもできます。次にスーツのスタイル・シルエットなどを選択していきましょう。</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>生地画像 <span class="required">*</span> <span style="color: var(--gold); font-size: 0.85rem;">(最大3枚まで)</span></label>
+                    <div class="fabric-upload-area" onclick="document.getElementById('fabricInput').click()">
+                        <i class="fas fa-image"></i>
+                        <h4>生地写真をアップロード</h4>
+                        <p>カタログや生地サンプルの写真（複数枚選択可）</p>
+                    </div>
+                    <input type="file" id="fabricInput" accept="image/*" multiple style="display: none;">
+                    <div class="fabric-preview-grid" id="fabricPreviewGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; margin-top: 20px;"></div>
+                    
+                    <!-- テスト用：ダミー生地追加ボタン -->
+                    <div style="margin-top: 15px; text-align: center;">
+                        <button type="button" class="btn btn-secondary" onclick="addDummyFabric()" style="font-size: 0.9rem; padding: 10px 20px;">
+                            <i class="fas fa-swatchbook"></i>
+                            テスト用ダミー生地を追加
+                        </button>
+                        <p style="font-size: 0.85rem; color: var(--medium-gray); margin-top: 8px;">
+                            ※ 生地写真がない場合はこちらをクリック
+                        </p>
+                    </div>
+                    
+                    <div id="aiAnalysisButton" style="display: none; margin-top: 15px; text-align: center;">
+                        <button class="btn btn-primary" onclick="analyzeFabricImage()" type="button" style="background: linear-gradient(135deg, var(--gold) 0%, #e0a800 100%);">
+                            <i class="fas fa-magic"></i>
+                            AI自動判定（カラー・柄）
+                        </button>
+                    </div>
+                    <div id="aiAnalysisResult" style="display: none; margin-top: 15px;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>スーツスタイル <span class="required">*</span></label>
+                    <div class="style-options" id="suitStyleOptions">
+                        <div class="style-option" data-value="single2b" onclick="selectOption('style', 'single2b', this)">
+                            <i class="fas fa-user-tie"></i>
+                            <div class="style-option-label">シングル2B</div>
+                        </div>
+                        <div class="style-option" data-value="single3b" onclick="selectOption('style', 'single3b', this)">
+                            <i class="fas fa-user-tie"></i>
+                            <div class="style-option-label">シングル3B</div>
+                        </div>
+                        <div class="style-option" data-value="double4b" onclick="selectOption('style', 'double4b', this)">
+                            <i class="fas fa-user-tie"></i>
+                            <div class="style-option-label">ダブル4B</div>
+                        </div>
+                        <div class="style-option" data-value="double6b" onclick="selectOption('style', 'double6b', this)">
+                            <i class="fas fa-user-tie"></i>
+                            <div class="style-option-label">ダブル6B</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>カラー系統 <span style="color: var(--gold); font-size: 0.85rem;">(AI自動判定または手動選択)</span></label>
+                        <select id="color">
+                            <option value="">選択してください</option>
+                            <option value="navy">ネイビー</option>
+                            <option value="gray">グレー</option>
+                            <option value="charcoal">チャコール</option>
+                            <option value="black">ブラック</option>
+                            <option value="brown">ブラウン</option>
+                            <option value="beige">ベージュ</option>
+                            <option value="custom">カスタム</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>柄 <span style="color: var(--gold); font-size: 0.85rem;">(AI自動判定または手動選択)</span></label>
+                        <select id="pattern">
+                            <option value="">選択してください</option>
+                            <option value="solid">無地</option>
+                            <option value="stripe">ストライプ</option>
+                            <option value="check">チェック</option>
+                            <option value="herringbone">ヘリンボーン</option>
+                            <option value="windowpane">ウィンドウペーン</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>シルエット <span class="required">*</span></label>
+                        <select id="silhouette" required>
+                            <option value="">選択してください</option>
+                            <option value="slim">スリム</option>
+                            <option value="regular">レギュラー</option>
+                            <option value="relaxed">ゆったり</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>ラペル</label>
+                        <select id="lapel">
+                            <option value="notch">ノッチ</option>
+                            <option value="peak">ピーク</option>
+                            <option value="shawl">ショール</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>ベント</label>
+                        <select id="vent">
+                            <option value="none">なし</option>
+                            <option value="center">センター</option>
+                            <option value="side">サイド</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>ポケット</label>
+                        <select id="pocket">
+                            <option value="flap">フラップ</option>
+                            <option value="patch">パッチ</option>
+                            <option value="change">チェンジポケット付き</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>裏地カラー</label>
+                        <input type="text" id="lining" placeholder="例：ワインレッド、ストライプ">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="goToStep(1)">
+                        <i class="fas fa-arrow-left"></i>
+                        戻る
+                    </button>
+                    <button class="btn btn-primary" onclick="goToStep(3)">
+                        次へ：シミュレーション生成
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 3: シミュレーション生成 -->
+            <div class="step-content" id="step3">
+                <h2 class="section-title">
+                    <i class="fas fa-magic"></i>
+                    AIシミュレーション生成
+                </h2>
+                <p class="section-description">入力された情報を元に、AIが着用シミュレーション写真を生成します。</p>
+                
+                <div class="ai-assistant">
+                    <i class="fas fa-robot ai-assistant-icon"></i>
+                    <div class="ai-assistant-content">
+                        <h3>AIアシスタント</h3>
+                        <p>準備が整いました！「シミュレーション生成」ボタンを押すと、6つの異なるシーンでの着用写真を生成します。少々お待ちください。</p>
+                    </div>
+                </div>
+
+                <div id="simulationReady">
+                    <div style="text-align: center; padding: 60px 20px;">
+                        <i class="fas fa-check-circle" style="font-size: 5rem; color: var(--success); margin-bottom: 20px;"></i>
+                        <h3 style="font-size: 1.8rem; margin-bottom: 15px; color: var(--primary-navy);">すべての情報が入力されました</h3>
+                        <p style="color: var(--medium-gray); margin-bottom: 40px; font-size: 1.1rem;">
+                            シミュレーション生成の準備ができています。<br>
+                            6つの異なるシーンでの着用イメージを作成します。
+                        </p>
+                        <button class="btn btn-primary" onclick="startSimulation()" style="font-size: 1.2rem; padding: 18px 45px;">
+                            <i class="fas fa-play"></i>
+                            シミュレーション生成開始
+                        </button>
+                    </div>
+                </div>
+
+                <div id="simulationInProgress" style="display: none;">
+                    <div class="simulation-progress">
+                        <div class="loader"></div>
+                        <h3>AIシミュレーション生成中...</h3>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" id="progressBar"></div>
+                        </div>
+                        <p class="progress-message" id="progressMessage">画像を分析しています...</p>
+                    </div>
+                </div>
+
+                <div id="simulationResults" style="display: none;">
+                    <div class="ai-assistant" style="background: linear-gradient(135deg, #d4f4dd 0%, #e8f9ed 100%); border-left-color: var(--success);">
+                        <i class="fas fa-check-circle ai-assistant-icon" style="color: var(--success);"></i>
+                        <div class="ai-assistant-content">
+                            <h3>シミュレーション完成！</h3>
+                            <p>6つのシーンでの着用イメージが生成されました。お客様に最適なスタイルです。次のステップで詳細なレポートとアドバイスをご確認ください。</p>
+                        </div>
+                    </div>
+
+                    <div class="simulation-gallery" id="simulationGallery"></div>
+
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="goToStep(2)">
+                            <i class="fas fa-arrow-left"></i>
+                            戻る
+                        </button>
+                        <button class="btn btn-primary" onclick="goToStep(4)">
+                            次へ：レポート確認
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="button-group" id="step3BackButton">
+                    <button class="btn btn-secondary" onclick="goToStep(2)">
+                        <i class="fas fa-arrow-left"></i>
+                        戻る
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 4: レポート・スライド -->
+            <div class="step-content" id="step4">
+                <h2 class="section-title">
+                    <i class="fas fa-file-alt"></i>
+                    レポート・プレゼンテーション
+                </h2>
+                <p class="section-description">シミュレーション結果とスタイリングアドバイスをご確認ください。</p>
+
+                <div class="report-tabs">
+                    <button class="report-tab active" onclick="showReport('customer')">
+                        <i class="fas fa-user"></i> お客様向けレポート
+                    </button>
+                    <button class="report-tab" onclick="showReport('staff')">
+                        <i class="fas fa-user-tie"></i> スタッフ用アドバイス
+                    </button>
+                    <button class="report-tab" onclick="showReport('presentation')">
+                        <i class="fas fa-presentation"></i> プレゼンスライド
+                    </button>
+                </div>
+
+                <!-- お客様向けレポート -->
+                <div class="report-content active" id="customerReport">
+                    <div class="report-section">
+                        <h3><i class="fas fa-images"></i> スタイルシミュレーション</h3>
+                        <div class="simulation-gallery" id="customerGallery"></div>
+                    </div>
+
+                    <div class="report-section">
+                        <h3><i class="fas fa-star"></i> このスーツが似合う理由</h3>
+                        <div id="suitReasons"></div>
+                    </div>
+
+                    <div class="report-section">
+                        <h3><i class="fas fa-lightbulb"></i> 着こなしポイント</h3>
+                        <div id="stylingTips"></div>
+                    </div>
+
+                    <div class="report-section">
+                        <h3><i class="fas fa-info-circle"></i> スーツ仕様サマリー</h3>
+                        <div class="report-grid" id="suitSpecs"></div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="window.print()">
+                            <i class="fas fa-print"></i>
+                            印刷
+                        </button>
+                    </div>
+                </div>
+
+                <!-- スタッフ用アドバイス -->
+                <div class="report-content" id="staffReport">
+                    <div class="report-section">
+                        <h3><i class="fas fa-user-check"></i> お客様体型分析</h3>
+                        <div id="bodyAnalysis"></div>
+                    </div>
+
+                    <div class="report-section">
+                        <h3><i class="fas fa-ruler"></i> フィッティング注意点</h3>
+                        <div id="fittingNotes"></div>
+                    </div>
+
+                    <div class="report-section">
+                        <h3><i class="fas fa-chart-line"></i> アップセル提案</h3>
+                        <div id="upsellSuggestions"></div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="window.print()">
+                            <i class="fas fa-print"></i>
+                            印刷
+                        </button>
+                    </div>
+                </div>
+
+                <!-- プレゼンスライド -->
+                <div class="report-content" id="presentationReport">
+                    <div class="slides-container" id="slidesContainer"></div>
+
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="window.print()">
+                            <i class="fas fa-print"></i>
+                            印刷
+                        </button>
+                    </div>
+                </div>
+
+                <div class="button-group" style="margin-top: 40px;">
+                    <button class="btn btn-secondary" onclick="resetApp()">
+                        <i class="fas fa-redo"></i>
+                        新規お客様で開始
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Genspark Agent Connector -->
+    <script src="js/genspark-agent-connector.js"></script>
+    <!-- Main Application Script -->
+    <script src="js/app.js"></script>
+</body>
+</html>

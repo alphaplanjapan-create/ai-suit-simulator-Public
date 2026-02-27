@@ -1,0 +1,30 @@
+{
+  "name": "ai-suit-simulator",
+  "version": "2.0.0",
+  "description": "AI-powered custom suit styling simulator with real-time image generation",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod",
+    "test": "echo \"No tests specified\" && exit 0"
+  },
+  "keywords": [
+    "ai",
+    "suit",
+    "simulator",
+    "fashion",
+    "custom-tailoring",
+    "image-generation",
+    "dalle",
+    "vercel"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {
+    "vercel": "^33.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

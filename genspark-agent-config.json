@@ -1,0 +1,45 @@
+{
+  "name": "AI Suit Simulator Agent",
+  "description": "オーダースーツのAIスタイリングシミュレーター。顧客の顔写真と生地画像から、6パターンのリアルな着用シミュレーション画像を生成します。",
+  "version": "2.0.0",
+  "tools": [
+    {
+      "name": "image_generation",
+      "enabled": true,
+      "config": {
+        "model": "nano-banana-pro",
+        "default_aspect_ratio": "3:4",
+        "default_image_size": "2k",
+        "max_reference_images": 14
+      }
+    }
+  ],
+  "capabilities": {
+    "multi_image_input": true,
+    "batch_processing": true,
+    "japanese_prompt": true,
+    "high_resolution": true
+  },
+  "endpoints": [
+    {
+      "path": "/generate-suit-image",
+      "method": "POST",
+      "description": "スーツ着用シミュレーション画像を生成",
+      "parameters": {
+        "customerPhoto": "顧客の顔写真（base64 or URL）",
+        "fabricImage": "生地画像（base64 or URL）",
+        "suitStyle": "スーツスタイル（single2b/single3b/double4b/double6b）",
+        "color": "カラー（navy/gray/charcoal/black/brown/beige）",
+        "pattern": "柄（solid/stripe/check/herringbone/windowpane）",
+        "silhouette": "シルエット（slim/regular/relaxed）",
+        "scene": "シーン説明（英語）",
+        "bodyType": "体型（slim/muscular/heavy/inverted/standard）"
+      }
+    }
+  ],
+  "ui": {
+    "primary_color": "#1a2332",
+    "accent_color": "#d4af37",
+    "font_family": "Noto Sans JP, sans-serif"
+  }
+}
